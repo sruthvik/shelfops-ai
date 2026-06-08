@@ -1,0 +1,58 @@
+{
+  "zones": {
+    "A1": {
+      "sku": "CAREX_BLUE",
+      "name": "Carex Blue",
+      "min_count": 6,
+      "priority": "high"
+    },
+    "A2": {
+      "sku": "DOVE_HANDWASH",
+      "name": "Dove Handwash",
+      "min_count": 5,
+      "priority": "high"
+    },
+    "A3": {
+      "sku": "PALMOLIVE",
+      "name": "Palmolive",
+      "min_count": 5,
+      "priority": "medium"
+    },
+    "B1": {
+      "sku": "CAREX_RED",
+      "name": "Carex Red",
+      "min_count": 4,
+      "priority": "medium"
+    },
+    "B2": {
+      "sku": "RADOX",
+      "name": "Radox",
+      "min_count": 6,
+      "priority": "medium"
+    },
+    "B3": {
+      "sku": "CAREX_PINK",
+      "name": "Carex Pink",
+      "min_count": 4,
+      "priority": "low"
+    },
+    "C1": {
+      "sku": "CAREX_PURPLE",
+      "name": "Carex Purple",
+      "min_count": 4,
+      "priority": "low"
+    },
+    "C2": {
+      "sku": "CAREX_COMPLETE",
+      "name": "Carex Complete",
+      "min_count": 4,
+      "priority": "low"
+    },
+    "C3": {
+      "sku": "PALMOLIVE",
+      "name": "Palmolive",
+      "min_count": 3,
+      "priority": "low"
+    }
+  }
+}

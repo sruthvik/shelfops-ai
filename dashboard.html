@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShelfOps AI Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #0f1117; color: #e0e0e0; }
+    .header { background: #1a1d2e; padding: 16px 24px; border-bottom: 1px solid #2d2d3d; display: flex; align-items: center; gap: 12px; }
+    .header h1 { font-size: 20px; font-weight: 600; color: #fff; }
+    .badge { background: #22c55e; color: #000; font-size: 11px; padding: 2px 8px; border-radius: 12px; font-weight: 600; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+    .card { background: #1a1d2e; border: 1px solid #2d2d3d; border-radius: 12px; padding: 20px; }
+    .card h2 { font-size: 14px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+    .upload-area { border: 2px dashed #2d2d3d; border-radius: 8px; padding: 40px; text-align: center; cursor: pointer; transition: border-color 0.2s; }
+    .upload-area:hover { border-color: #6366f1; }
+    .upload-area input { display: none; }
+    .btn { background: #6366f1; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; }
+    .btn:hover { background: #4f46e5; }
+    .btn-sm { padding: 4px 12px; font-size: 12px; border-radius: 6px; }
+    .btn-approve { background: #22c55e; }
+    .btn-reject { background: #ef4444; margin-left: 6px; }
+    .metric { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #2d2d3d; }
+    .metric:last-child { border-bottom: none; }
+    .metric-value { font-size: 18px; font-weight: 600; color: #6366f1; }
+    .zone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .zone-cell { background: #252836; border-radius: 8px; padding: 12px; text-align: center; }
+    .zone-name { font-size: 12px; color: #888; }
+    .zone-count { font-size: 24px; font-weight: 700; color: #6366f1; }
+    .task { background: #252836; border-radius: 8px; padding: 12px; margin-bottom: 8px; }
+    .task-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .task-action { font-size: 12px; color: #888; margin-bottom: 8px; line-height: 1.5; }
+    .task-footer { display: flex; align-items: center; justify-content: space-between; }
+    .priority-high { color: #ef4444; font-size: 11px; font-weight: 600; }
+    .priority-medium { color: #f59e0b; font-size: 11px; font-weight: 600; }
+    .priority-low { color: #22c55e; font-size: 11px; font-weight: 600; }
+    .status-auto { color: #22c55e; font-size: 11px; }
+    .status-pending { color: #f59e0b; font-size: 11px; }
+    #preview { max-width: 100%; border-radius: 8px; margin-top: 12px; display: none; }
+    .loading { color: #6366f1; font-size: 14px; text-align: center; padding: 20px; }
+    .latency { font-size: 12px; color: #888; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>ShelfOps AI</h1>
+    <span class="badge">LIVE</span>
+  </div>
+  <div class="container">
+    <div class="grid">
+      <div class="card">
+        <h2>Analyze Shelf</h2>
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+          <input type="file" id="fileInput" accept="image/*" onchange="handleUpload(event)">
+          <p style="color:#888; margin-bottom:12px">Drop a shelf image or click to upload</p>
+          <button class="btn">Choose Image</button>
+        </div>
+        <img id="preview" alt="Preview">
+        <div id="latency" class="latency"></div>
+      </div>
+      <div class="card">
+        <h2>Detection Metrics</h2>
+        <div class="metric"><span>Total Detections</span><span class="metric-value" id="totalDetections">—</span></div>
+        <div class="metric"><span>Detection Time</span><span class="metric-value" id="detectionMs">—</span></div>
+        <div class="metric"><span>Total API Time</span><span class="metric-value" id="totalMs">—</span></div>
+        <div class="metric"><span>Issues Found</span><span class="metric-value" id="issuesCount">—</span></div>
+      </div>
+      <div class="card">
+        <h2>Zone Map</h2>
+        <div class="zone-grid" id="zoneGrid">
+          <div class="zone-cell"><div class="zone-name">A1</div><div class="zone-count">—</div></div>
+          <div class="zone-cell"><div class="zone-name">A2</div><div class="zone-count">—</div></div>
+          <div class="zone-cell"><div class="zone-name">A3</div><div class="zone-count">—</div></div>
+          <div class="zone-cell"><div class="zone-name">B1</div><div class="zone-count">—</div></div>
+          <div class="zone-cell"><div class="zone-name">B2</div><div class="zone-count">—</div></div>
+          <div class="zone-cell"><div class="zone-name">B3</div><div class="zone-count">—</div></div>
+          <div class="zone-cell"><div class="zone-name">C1</div><div class="zone-count">—</div></div>
+          <div class="zone-cell"><div class="zone-name">C2</div><div class="zone-count">—</div></div>
+          <div class="zone-cell"><div class="zone-name">C3</div><div class="zone-count">—</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Associate Tasks</h2>
+        <div id="tasksList"><p style="color:#888; font-size:14px">Upload an image to generate tasks</p></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const API = "https://8000-01ktfcf2ydas84xptaq0nzm3x8.cloudspaces.litng.ai";
+
+    async function handleUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const preview = document.getElementById("preview");
+        preview.src = e.target.result;
+        preview.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+      document.getElementById("tasksList").innerHTML = '<div class="loading">Analyzing shelf...</div>';
+      const formData = new FormData();
+      formData.append("file", file);
+      try {
+        const t0 = Date.now();
+        const response = await fetch(`${API}/analyze/image`, {method: "POST", body: formData});
+        const data = await response.json();
+        const wallMs = Date.now() - t0;
+        document.getElementById("totalDetections").textContent = data.total_detections;
+        document.getElementById("detectionMs").textContent = data.detection_ms + "ms";
+        document.getElementById("totalMs").textContent = data.total_ms + "ms";
+        document.getElementById("latency").textContent = `Wall clock: ${wallMs}ms`;
+        const zoneGrid = document.getElementById("zoneGrid");
+        zoneGrid.innerHTML = "";
+        data.zones.forEach(z => {
+          zoneGrid.innerHTML += `<div class="zone-cell"><div class="zone-name">${z.zone}</div><div class="zone-count">${z.count}</div></div>`;
+        });
+        loadTasks();
+      } catch(e) {
+        document.getElementById("tasksList").innerHTML = `<p style="color:#ef4444">Error: ${e.message}</p>`;
+      }
+    }
+
+    async function loadTasks() {
+      const response = await fetch(`${API}/tasks`);
+      const data = await response.json();
+      document.getElementById("issuesCount").textContent = data.count;
+      const list = document.getElementById("tasksList");
+      if (data.count === 0) {
+        list.innerHTML = '<p style="color:#888; font-size:14px">No tasks yet</p>';
+        return;
+      }
+      list.innerHTML = data.tasks.map(t => `
+        <div class="task">
+          <div class="task-title">${t.title}</div>
+          <div class="task-action">${t.action}</div>
+          <div class="task-footer">
+            <span class="priority-${t.priority}">${t.priority.toUpperCase()}</span>
+            <span class="status-${t.review_status === 'auto_approved' ? 'auto' : 'pending'}">${t.review_status}</span>
+            <div>
+              <button class="btn btn-sm btn-approve" onclick="approveTask('${t.id}')">Approve</button>
+              <button class="btn btn-sm btn-reject" onclick="rejectTask('${t.id}')">Reject</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function approveTask(id) {
+      await fetch(`${API}/tasks/${id}/approve`, {method: "POST"});
+      loadTasks();
+    }
+
+    async function rejectTask(id) {
+      await fetch(`${API}/tasks/${id}/reject`, {method: "POST"});
+      loadTasks();
+    }
+  </script>
+</body>
+</html>

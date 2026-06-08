@@ -1,0 +1,15 @@
+*.pt
+*.onnx
+SKU110K/
+shelfops_dataset/
+crops/
+runs/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.png
+tasks.json
+main.py
+yolo26n.pt
+
+ShelfopsAI.ipynb
